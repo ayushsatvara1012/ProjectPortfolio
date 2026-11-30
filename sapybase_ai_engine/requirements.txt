@@ -1,49 +1,49 @@
-fastapi
-uvicorn
-httpx
-redis
-psycopg2-binary
-pydantic
-python-dotenv
-pgvector
+fastapi==0.135.3
+uvicorn==0.42.0
+httpx==0.28.1
+redis==4.6.0
+psycopg2-binary==2.9.11
+pydantic==2.12.5
+python-dotenv==1.2.2
+pgvector==0.4.2
 # Pinned: response content shape varies across versions (2.5 returns a string,
 # 3.x a list of blocks), so an unpinned rebuild could change what 22 .content
 # call sites receive without a code change. Verified against the live API 4.3.3.
 langchain-google-genai==4.3.3
-langchain-core
-langchain-community
-langchain-text-splitters
-svix
-python-jose[cryptography]
+langchain-core==1.5.4
+langchain-community==0.4.1
+langchain-text-splitters==1.1.1
+svix==1.96.1
+python-jose[cryptography]==3.5.0
 # Direct dependency: BYOD DSN envelope encryption (byod_crypto.py, AES-256-GCM).
 # Already pulled transitively by python-jose[cryptography]; declared explicitly
 # since we now use it directly.
-cryptography
-requests
+cryptography==46.0.6
+requests==2.33.1
 # Direct dependency: in-house URL extraction (services/html_extract.py).
-beautifulsoup4
-lxml
-slowapi
-clerk-backend-api
-fastapi-cache2[redis]
-pypdf
-certifi
-numpy
-pybind11
-wheel
-gunicorn
-uvicorn
-jinja2
-python-multipart
-polar-sdk
-pandas
+beautifulsoup4==4.15.0
+lxml==6.1.1
+slowapi==0.1.9
+clerk-backend-api==5.0.6
+fastapi-cache2[redis]==0.2.2
+pypdf==6.14.2
+certifi==2026.2.25
+numpy==2.4.4
+pybind11==3.0.3
+wheel==0.46.3
+gunicorn==25.3.0
+jinja2==3.1.6
+python-multipart==0.0.26
+# Pinned to 0.31.2: polar-sdk 1.0+ moved the namespace from polar_sdk to polar.*
+polar-sdk==0.31.2
+pandas==3.0.2
 # Direct dependency: Explore-plan billing anchor (usage_period.next_explore_billing_anchor).
 # Already pulled transitively by pandas; declared explicitly since we now use it directly.
-python-dateutil
-openpyxl
-alembic
+python-dateutil==2.9.0.post0
+openpyxl==3.1.5
+alembic==1.18.4
 # Pinned <2.1: SQLAlchemy 2.1+ defaults bare postgresql:// URLs to psycopg (v3),
 # whereas this service ships psycopg2-binary.
-SQLAlchemy>=2.0,<2.1
+SQLAlchemy==2.0.49
 # Observability — BYOD metrics emission (RFC §11 / Phase 8.4)
 prometheus-client==0.21.1
