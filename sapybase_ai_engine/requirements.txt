@@ -42,5 +42,8 @@ pandas
 python-dateutil
 openpyxl
 alembic
+# Pinned <2.1: SQLAlchemy 2.1+ defaults bare postgresql:// URLs to psycopg (v3),
+# whereas this service ships psycopg2-binary.
+SQLAlchemy>=2.0,<2.1
 # Observability — BYOD metrics emission (RFC §11 / Phase 8.4)
 prometheus-client==0.21.1

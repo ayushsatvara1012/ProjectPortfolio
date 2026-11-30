@@ -33,6 +33,8 @@ _ENGINE_ROOT = Path(__file__).resolve().parent.parent
 if str(_ENGINE_ROOT) not in sys.path:
     sys.path.insert(0, str(_ENGINE_ROOT))
 
+from db.sqlalchemy_url import normalize_psycopg2_url  # noqa: E402
+
 config = context.config
 
 
@@ -59,10 +61,12 @@ def _resolve_dataplane_url() -> str:
     sys.exit(1)
 
 
-# Escape % for configparser — Postgres URLs with URL-encoded passwords (%40 for
-# @, etc.) collide with configparser's %()-interpolation syntax. Doubling the
-# percent makes configparser emit a literal %.
-config.set_main_option("sqlalchemy.url", _resolve_dataplane_url().replace("%", "%%"))
+# Force +psycopg2 (SQLAlchemy 2.1+ defaults bare postgresql:// to psycopg v3)
+# and escape % for configparser (%40 in URL-encoded passwords collides with
+# configparser's %()-interpolation syntax).
+config.set_main_option(
+    "sqlalchemy.url", normalize_psycopg2_url(_resolve_dataplane_url()).replace("%", "%%")
+)
 
 # Interpret the config file for Python logging — but ONLY when invoked via the
 # CLI. fileConfig() mutates Python's GLOBAL logging config and is NOT thread-safe;

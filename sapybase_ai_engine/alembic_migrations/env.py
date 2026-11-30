@@ -8,12 +8,17 @@ from sqlalchemy import pool
 
 from alembic import context
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from db.sqlalchemy_url import normalize_psycopg2_url  # noqa: E402
+
 # Load DATABASE_URL from .env / .env.local (same pattern as main.py).
 # In Render production, DATABASE_URL is already in the process env, so
 # load_dotenv is a no-op there.
 try:
     from dotenv import load_dotenv
-    ROOT = Path(__file__).resolve().parent.parent
     for env_file in (".env.local", ".env"):
         p = ROOT / env_file
         if p.exists():
@@ -33,10 +38,10 @@ db_url = os.getenv("DATABASE_URL")
 if not db_url:
     print("ERROR: DATABASE_URL not set. Set it in .env / .env.local / shell env.", file=sys.stderr)
     sys.exit(1)
-# Escape % for configparser — Postgres URLs with URL-encoded passwords (%40
-# for @, etc.) collide with configparser's %()-interpolation syntax.
-# Doubling the percent makes configparser emit a literal %.
-config.set_main_option("sqlalchemy.url", db_url.replace("%", "%%"))
+# Force +psycopg2 (SQLAlchemy 2.1+ defaults bare postgresql:// to psycopg v3)
+# and escape % for configparser (%40 in URL-encoded passwords collides with
+# configparser's %()-interpolation syntax).
+config.set_main_option("sqlalchemy.url", normalize_psycopg2_url(db_url).replace("%", "%%"))
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
