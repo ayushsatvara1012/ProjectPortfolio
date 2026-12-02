@@ -98,7 +98,7 @@ class TestPlanLimits:
     def test_explore_uses_lite_model(self):
         _, mapping, valid = _import()
         assert "EXPLORE" in mapping
-        assert mapping["EXPLORE"] == "gemini-2.5-flash-lite"
+        assert mapping["EXPLORE"] == "gemini-3.1-flash-lite"
         assert mapping["EXPLORE"] in valid
 
     def test_advanced_bot_is_not_a_plan_limits_key(self):
@@ -180,7 +180,9 @@ class TestBYODPlanTemplate:
             "gemini-2.0-flash", "gemini-2.0-flash-001",
             "gemini-2.0-flash-lite", "gemini-2.0-flash-lite-001",
             "gemini-1.5-flash", "gemini-1.5-pro",
-            "gemini-2.5-pro",  # 404 "no longer available to new users", 2026-08-13
+            "gemini-2.5-pro",         # 404 "no longer available to new users", 2026-08-13
+            "gemini-2.5-flash",       # 404 "no longer available to new users", 2026-12-02
+            "gemini-2.5-flash-lite",  # 404 "no longer available to new users", 2026-12-02
         }
         _, mapping, valid = _import()
         configured = set(mapping.values()) | set(valid) | {AUX_MODEL, OCR_MODEL, AGENT_MODEL}
@@ -193,7 +195,7 @@ class TestBYODPlanTemplate:
         # model bump moves both together or fails here.
         _, mapping, valid = _import()
         assert mapping["BYOD"] == mapping["ENTERPRISE"]
-        assert mapping["BYOD"] == "gemini-2.5-flash"
+        assert mapping["BYOD"] == "gemini-3.5-flash-lite"
         assert mapping["BYOD"] in valid
 
     def test_byod_rate_limits(self):

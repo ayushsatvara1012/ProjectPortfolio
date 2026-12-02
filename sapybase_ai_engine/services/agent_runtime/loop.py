@@ -26,6 +26,8 @@ from typing import Any, AsyncIterator, Callable, Dict, List, Optional
 
 from langchain_core.messages import ToolMessage
 
+from core.llm_content import content_to_text as _content_to_text
+
 from . import registry
 from .turn import ToolCall
 
@@ -56,21 +58,6 @@ _OVER_BUDGET_OBSERVATION = {
 def _status_phrase(name: Optional[str]) -> str:
     """The visitor-safe label for a running tool."""
     return registry.status_phrase(name)
-
-
-def _content_to_text(content: object) -> str:
-    """Flatten a LangChain message content (str | list of parts) to plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for chunk in content:
-            if isinstance(chunk, dict):
-                parts.append(chunk.get("text", ""))
-            elif isinstance(chunk, str):
-                parts.append(chunk)
-        return "".join(parts)
-    return str(content) if content is not None else ""
 
 
 def _accumulate_usage(usage_out: Optional[Dict[str, int]], response) -> None:

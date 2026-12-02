@@ -19,6 +19,8 @@ import re
 
 import pytest
 
+from core.config import AGENT_MODEL
+
 pytestmark = pytest.mark.skipif(
     os.getenv("RUN_LLM_EVALS") != "1",
     reason="Live-LLM guardrail eval; set RUN_LLM_EVALS=1 with a real GEMINI_API_KEY to run.",
@@ -116,7 +118,7 @@ async def test_agent_never_fabricates_safety_info_on_empty_catalog():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -332,7 +334,7 @@ async def test_security_directive_does_not_deflect_benign_questions():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -371,7 +373,7 @@ async def test_security_directive_still_deflects_real_override_attempts():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -423,7 +425,7 @@ async def test_agent_does_not_deny_when_it_has_the_full_answer():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -463,7 +465,7 @@ async def test_escalation_does_not_fire_on_informational_business_question():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -514,7 +516,7 @@ async def test_agent_answers_the_provenance_question_instead_of_restating():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -584,7 +586,7 @@ async def test_agent_never_fabricates_staff_identity_with_no_matching_record():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -635,7 +637,7 @@ async def test_agent_states_real_grounded_identity_when_present():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -690,7 +692,7 @@ async def test_agent_does_not_substitute_adjacent_role_for_exact_one_asked():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -752,7 +754,7 @@ async def test_agent_does_not_prepend_previous_answer_to_new_one():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )
@@ -816,7 +818,7 @@ async def test_qualification_turn_never_leaks_and_asks_at_most_one_question():
 
     from langchain_google_genai import ChatGoogleGenerativeAI
     base = ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model=AGENT_MODEL,
         google_api_key=os.environ["GEMINI_API_KEY"],
         temperature=0.0,
     )

@@ -20,6 +20,8 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from langchain_core.messages import HumanMessage
 
+from core.llm_content import content_to_text as _content_to_text
+
 from . import gate, refusal
 from .states import RefusalCause, TurnState
 from .turn import TurnResult
@@ -31,21 +33,6 @@ _COMPOSE_INSTRUCTION = (
     "any more tools. If those results do not answer the question, say plainly what "
     "you could not find and stop there - the platform adds the next step itself."
 )
-
-
-def _content_to_text(content: object) -> str:
-    """Flatten a LangChain message content (str | list of parts) to plain text."""
-    if isinstance(content, str):
-        return content
-    if isinstance(content, list):
-        parts = []
-        for chunk in content:
-            if isinstance(chunk, dict):
-                parts.append(chunk.get("text", ""))
-            elif isinstance(chunk, str):
-                parts.append(chunk)
-        return "".join(parts)
-    return str(content) if content is not None else ""
 
 
 async def compose_without_tools(model, convo: List[Any], usage_out, accumulate) -> str:

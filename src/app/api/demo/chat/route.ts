@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getClientIp, checkRateLimit } from '@/src/lib/demo/demoRateLimit';
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const DEMO_MSG_CAP = 10;
 const DEMO_HOURLY_LIMIT = 50; // Hard server-side cap per IP per hour
 
@@ -70,7 +70,12 @@ export async function POST(req: Request) {
         }
 
         const data = await res.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+        const parts: Array<{ text?: string; thought?: boolean }> = data?.candidates?.[0]?.content?.parts || [];
+        const text = parts
+            .filter(p => !p.thought && typeof p.text === 'string')
+            .map(p => p.text)
+            .join('')
+            .trim() ||
             "I couldn't generate a response. Please try rephrasing your question.";
 
         return NextResponse.json({ text });

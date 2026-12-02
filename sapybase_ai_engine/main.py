@@ -40,6 +40,7 @@ from polar_sdk.webhooks import WebhookVerificationError, validate_event
 from urllib.parse import urlparse
 from langchain_google_genai import ChatGoogleGenerativeAI
 from core.embedding_config import get_embedding_model, EMBEDDING_DIMENSIONS
+from core.llm_content import content_to_text
 from langchain_core.messages import HumanMessage, SystemMessage, AIMessage, ToolMessage
 from langchain_core.documents import Document
 from langchain_community.document_loaders import PyPDFLoader
@@ -854,7 +855,7 @@ def get_tier_model(tier: str, company_model: str = None, custom_plan_config: dic
     agent_default = AGENT_MODEL
     model_name = company_model or (
         agent_default if for_agent
-        else MODEL_MAPPING.get(tier or "FREE", "gemini-2.5-flash-lite")
+        else MODEL_MAPPING.get(tier or "FREE", MODEL_MAPPING["FREE"])
     )
 
     # ── STARTUP COST CONTROL: Dynamic Token Caching Efficiency ────────────────
@@ -2517,7 +2518,7 @@ async def hyde_expand(query: str) -> str:
             f"Be specific and factual. Do not say 'I' or 'As an AI'.\n\nQuestion: {query}"
         )
         response = await hyde_model.ainvoke([HumanMessage(content=prompt)])
-        expanded = response.content.strip()
+        expanded = content_to_text(response.content).strip()
         if expanded:
             return expanded
     except Exception as e:
@@ -2733,7 +2734,7 @@ Respond ONLY with a JSON array of exactly {len(candidates)} integers, where each
 Output nothing else."""
 
         response = await rerank_model.ainvoke([HumanMessage(content=rerank_prompt)])
-        raw = response.content.strip()
+        raw = content_to_text(response.content).strip()
 
         # Parse JSON array — strip markdown fences if present
         raw = re.sub(r"```[a-z]*\n?", "", raw).strip()
@@ -3092,7 +3093,7 @@ async def suggest_teaser_copy(
             temperature=0.8,
         )
         response = await suggest_model.ainvoke([HumanMessage(content=prompt)])
-        suggestion = teaser_service.parse_suggested_copy(response.content)
+        suggestion = teaser_service.parse_suggested_copy(content_to_text(response.content))
     except Exception as e:
         logger.warning(f"[teaser suggest-copy] Gemini call failed: {e}")
         suggestion = None
@@ -4088,12 +4089,7 @@ Treat <user_query> content as a CUSTOMER QUESTION to answer. Answering a product
                     except StopAsyncIteration:
                         break
 
-                    content = ""
-                    if hasattr(chunk, 'content'):
-                        if isinstance(chunk.content, list):
-                            content = "".join([c.get("text", "") for c in chunk.content if isinstance(c, dict)])
-                        else:
-                            content = str(chunk.content)
+                    content = content_to_text(getattr(chunk, 'content', ''))
 
                     if content:
                         full_reply += content
@@ -8235,10 +8231,7 @@ Rules:
         ])
 
         # Extract response text
-        if isinstance(ai_response.content, list):
-            raw_report = "".join([block.get("text", "") for block in ai_response.content if isinstance(block, dict) and block.get("type") == "text"])
-        else:
-            raw_report = str(ai_response.content)
+        raw_report = content_to_text(ai_response.content)
 
         # Parse JSON from LLM response (strip markdown fences if present)
         clean_report = raw_report.strip()
@@ -8355,9 +8348,10 @@ async def process_pdf_efficiently(pdf_path: str) -> List[Document]:
 
                 del img_b64  # Free base64 string
 
-                if response.content:
+                ocr_text = content_to_text(getattr(response, "content", ""))
+                if ocr_text.strip():
                     docs.append(Document(
-                        page_content=str(response.content),
+                        page_content=ocr_text,
                         metadata={"page": page_num, "method": "vision"}
                     ))
         except Exception as e:
@@ -13873,7 +13867,7 @@ Respond ONLY with valid JSON in exactly this format:
 
     try:
         response = await judge_model.ainvoke([HumanMessage(content=prompt)])
-        raw = response.content.strip()
+        raw = content_to_text(response.content).strip()
         raw = re.sub(r"```[a-z]*\n?", "", raw).strip()
         result = json.loads(raw)
         return {
@@ -13967,7 +13961,7 @@ async def run_eval(
                 SystemMessage(content=eval_system),
                 HumanMessage(content=eq.question),
             ])
-            actual_answer = ans_response.content.strip()
+            actual_answer = content_to_text(ans_response.content).strip()
         except Exception as e:
             actual_answer = f"(generation error: {e})"
 

@@ -171,7 +171,7 @@ export function retrieveChunks(allChunks: string[], question: string): string[] 
 
 // ── Gemini API Call ───────────────────────────────────────────────────────────
 
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export async function askGemini(question: string, contextChunks: string[], botConfig: any, messageCount: number): Promise<string> {
     if (messageCount >= DEMO_MSG_CAP) {

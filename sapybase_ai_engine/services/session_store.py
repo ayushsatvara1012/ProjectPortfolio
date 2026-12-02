@@ -434,11 +434,8 @@ async def maybe_summarize_session(
                 f"{prior_block}"
                 f"<new_transcript>\n{transcript}\n</new_transcript>"
             ))])
-            raw_summary = (
-                response.content
-                if isinstance(response.content, str)
-                else str(response.content)
-            )
+            from core.llm_content import content_to_text
+            raw_summary = content_to_text(response.content)
             summary_text = sanitize_summary(raw_summary)
         except Exception:
             logger.exception(

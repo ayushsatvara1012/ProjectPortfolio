@@ -54,12 +54,11 @@ const SUB_STATUS_DOT: Record<string, string> = {
 
 // Must stay in sync with VALID_MODELS in sapybase_ai_engine/core/config.py —
 // anything not on that allowlist is rejected by the backend validator.
-// gemini-2.5-pro was removed 2026-08-13: it now 404s ("no longer available to
-// new users") and selecting it made the form unsaveable.
 const GEMINI_MODELS = [
   { value: '', label: 'Use tier default' },
-  { value: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (cheapest)' },
-  { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (balanced)' },
+  { value: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (cheapest)' },
+  { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (balanced)' },
+  { value: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash (reasoning)' },
 ];
 
 const TOKEN_OPTIONS = [
