@@ -46,7 +46,8 @@ config.set_main_option("sqlalchemy.url", normalize_psycopg2_url(db_url).replace(
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep app loggers alive when migrations run in-process (orchestrator, tests).
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # We're not using SQLAlchemy ORM models — migrations are written by hand
 # against op.execute() / op.add_column() etc. So target_metadata stays None

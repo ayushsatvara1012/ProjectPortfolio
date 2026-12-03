@@ -76,7 +76,8 @@ config.set_main_option(
 if config.config_file_name is not None and config.attributes.get(
     "configure_logger", True
 ):
-    fileConfig(config.config_file_name)
+    # Keep app loggers alive when migrations run in-process (orchestrator, tests).
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Hand-written migrations against op.execute() — no ORM models, so autogenerate
 # is intentionally unsupported.
