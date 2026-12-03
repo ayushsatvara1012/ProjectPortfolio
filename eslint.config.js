@@ -6,7 +6,7 @@ import nextPlugin from '@next/eslint-plugin-next'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'dist-widget', 'public/widget.js', '.next', 'node_modules']),
+  globalIgnores(['dist', 'dist-widget', 'public/widget.js', '.next', 'node_modules', '.claude', 'sapybase_ai_engine/venv', 'graphify-out']),
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
     extends: [
