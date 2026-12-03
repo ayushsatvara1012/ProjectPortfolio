@@ -873,10 +873,11 @@ def get_tier_model(tier: str, company_model: str = None, custom_plan_config: dic
     if tier == "CUSTOM" and custom_plan_config and custom_plan_config.get("max_output_tokens"):
         max_tokens = custom_plan_config["max_output_tokens"]
 
-    # Agent path: bound each call so a transient 503/429 fails fast (max_retries=2,
-    # per-request timeout) instead of riding LangChain's default 6-retry backoff
-    # past the precompute budget. Generic path keeps the library defaults.
-    extra = {"max_retries": 2, "timeout": 20} if for_agent else {}
+    # Agent path: bound each call so a transient 503/429 fails fast (3 attempts,
+    # ~3s of backoff, per-request timeout) instead of riding LangChain's default
+    # 6-attempt backoff past the precompute budget. Free-tier 503s are frequent,
+    # so one retry was not enough. Generic path keeps the library defaults.
+    extra = {"max_retries": 3, "timeout": 20} if for_agent else {}
 
     if for_agent:
         # Own output ceiling, independent of the plain-chat tier cap (a quote/

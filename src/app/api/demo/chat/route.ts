@@ -2,6 +2,22 @@ import { NextResponse } from 'next/server';
 import { getClientIp, checkRateLimit } from '@/src/lib/demo/demoRateLimit';
 
 const GEMINI_MODEL = 'gemini-3.1-flash-lite';
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const RETRY_DELAYS_MS = [1000, 2000, 4000];
+
+// Free-tier Gemini returns frequent transient 503 "high demand" errors.
+async function generateWithRetry(apiKey: string, body: unknown): Promise<Response> {
+    const init = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+    let res = await fetch(url, init);
+    for (const delay of RETRY_DELAYS_MS) {
+        if (!RETRYABLE_STATUS.has(res.status)) break;
+        await new Promise(r => setTimeout(r, delay + Math.random() * 250));
+        res = await fetch(url, init);
+    }
+    return res;
+}
+
 const DEMO_MSG_CAP = 10;
 const DEMO_HOURLY_LIMIT = 50; // Hard server-side cap per IP per hour
 
@@ -58,10 +74,7 @@ export async function POST(req: Request) {
             generationConfig: { maxOutputTokens: 600, temperature: 0.4 }
         };
 
-        const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`,
-            { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-        );
+        const res = await generateWithRetry(apiKey, body);
 
         if (!res.ok) {
             const err = await res.json().catch(() => ({}));
