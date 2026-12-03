@@ -57,8 +57,6 @@ const SUB_STATUS_DOT: Record<string, string> = {
 const GEMINI_MODELS = [
   { value: '', label: 'Use tier default' },
   { value: 'gemini-3.1-flash-lite', label: 'Gemini 3.1 Flash-Lite (cheapest)' },
-  { value: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (balanced)' },
-  { value: 'gemini-3.5-flash', label: 'Gemini 3.5 Flash (reasoning)' },
 ];
 
 const TOKEN_OPTIONS = [

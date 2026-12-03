@@ -309,8 +309,6 @@ export default function CustomizePage() {
                     {/* Must stay in sync with VALID_MODELS in core/config.py. */}
                     <option value="">Default (auto / tier-based)</option>
                     <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (max speed)</option>
-                    <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (balanced)</option>
-                    <option value="gemini-3.5-flash">Gemini 3.5 Flash (reasoning)</option>
                   </select>
                 </div>
               </Section>

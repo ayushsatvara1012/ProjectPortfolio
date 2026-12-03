@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getClientIp, checkRateLimit } from '@/src/lib/demo/demoRateLimit';
 
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
+const GEMINI_MODEL = 'gemini-3.1-flash-lite';
 const DEMO_MSG_CAP = 10;
 const DEMO_HOURLY_LIMIT = 50; // Hard server-side cap per IP per hour
 

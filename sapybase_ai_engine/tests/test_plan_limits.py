@@ -195,7 +195,7 @@ class TestBYODPlanTemplate:
         # model bump moves both together or fails here.
         _, mapping, valid = _import()
         assert mapping["BYOD"] == mapping["ENTERPRISE"]
-        assert mapping["BYOD"] == "gemini-3.5-flash-lite"
+        assert mapping["BYOD"] == "gemini-3.1-flash-lite"
         assert mapping["BYOD"] in valid
 
     def test_byod_rate_limits(self):
@@ -248,10 +248,10 @@ class TestModelMapping:
         _, mapping, _ = _import()
         assert "lite" in mapping["FREE"].lower() or "flash" in mapping["FREE"].lower()
 
-    def test_pro_gets_higher_model_than_free(self):
+    def test_all_tiers_use_the_free_tier_model(self):
+        # The Gemini API free tier serves only gemini-3.1-flash-lite; 3.5 models 404.
         _, mapping, _ = _import()
-        # PRO should not use the same model as FREE
-        assert mapping["PRO"] != mapping["FREE"]
+        assert set(mapping.values()) == {"gemini-3.1-flash-lite"}
 
     def test_all_mapped_models_are_valid(self):
         _, mapping, valid = _import()
