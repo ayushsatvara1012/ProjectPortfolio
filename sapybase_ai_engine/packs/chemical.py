@@ -18,6 +18,7 @@ from packs.schema import (
     HubCard,
     Pack,
     QualificationSlot,
+    SafetyPolicy,
     Slot,
     TeaserRule,
     ToolSpec,
@@ -403,6 +404,42 @@ _TEASER_RULES = (
     ),
 )
 
+_SAFETY_POLICY = SafetyPolicy(
+    claim_patterns=(
+        r"\b(?:toxic|poisonous|corrosive|flammable|combustible|explosive|carcinogenic)\b",
+        r"\b(?:extremely|highly|very|potentially)\s+(?:dangerous|hazardous|harmful|reactive)\b",
+        r"\b(?:is|are|be)\s+(?:dangerous|hazardous|harmful|fatal)\b",
+        r"\b(?:is|are|it['’]s)\s+(?:not\s+|perfectly\s+|generally\s+)?(?:un)?safe\s+(?:to|for|when|if)\b",
+        r"\b(?:never|do\s+not|don['’]t|avoid)\s+(?:be\s+)?(?:mix|inhal|ingest|swallow|breath|touch)\w*",
+        r"\b(?:fumes|chloramine)\b",
+        r"\b(?:toxic|harmful|irritating)\s+(?:gas|vapou?rs?)\b",
+        r"\b(?:respiratory|lung|eye|skin)\s+(?:damage|irritation|burns?|injury)\b",
+        r"\bchemical\s+burns?\b",
+        r"\b(?:seek|get)\s+(?:immediate\s+)?medical\b",
+        r"\bfresh\s+air\b",
+        r"\b(?:rinse|flush|wash)\b[^.]*\b(?:skin|eyes?|water)\b",
+        r"\binduce\s+vomiting\b",
+        r"\bwear\b[^.]*\b(?:gloves?|goggles|respirator|mask|apron|ppe|protective)\b",
+        r"\bwell[-\s]ventilated\b",
+        r"\bstore\s+(?:it|them|this|away|below|under|at\b|in\s+an?\s+(?:cool|dry|tight|sealed|closed|ventilated))",
+        r"\bkeep\b[^.]*\baway\s+from\b",
+        r"\b(?:flash|auto-?ignition)\s*(?:point|temperature)\b[^.?]*\d",
+        r"\b(?:ld|lc)50\b[^.?]*\d+(?:\.\d+)?\s*(?:mg|g|ppm)",
+    ),
+    document_key="sds",
+    withheld_text=(
+        "I can't give safety advice from memory - it has to come from the official "
+        "Safety Data Sheet. Tell me the exact product name or CAS number and I'll look "
+        "up its sheet, or our team can help you directly. If anyone has been exposed or "
+        "this is an emergency, contact your local emergency services right away."
+    ),
+    pointer_text=(
+        "The Safety Data Sheet for {product} is in the panel. Please rely on that "
+        "document for hazard, handling, storage and first-aid details."
+    ),
+    follow_up_text="For safety details, ask me for the Safety Data Sheet.",
+)
+
 CHEMICAL_PACK = Pack(
     vertical=CHEMICAL_VERTICAL,
     persona_prompt=_PERSONA_PROMPT,
@@ -422,5 +459,6 @@ CHEMICAL_PACK = Pack(
         "lot no",
         "lot number",
     ),
+    safety_policy=_SAFETY_POLICY,
     version=1,
 )

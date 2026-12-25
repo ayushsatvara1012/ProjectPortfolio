@@ -227,6 +227,22 @@ class ToolSpec:
 
 
 @dataclass(frozen=True)
+class SafetyPolicy:
+    """What counts as a safety claim here, and what the visitor reads instead of one.
+
+    ``claim_patterns`` are case-insensitive regexes matched per sentence.
+    ``document_key`` is the capture key of the tool that returns the official document.
+    ``pointer_text`` may use ``{product}``.
+    """
+
+    claim_patterns: Tuple[str, ...]
+    document_key: str
+    withheld_text: str
+    pointer_text: str
+    follow_up_text: str
+
+
+@dataclass(frozen=True)
 class Pack:
     """A vertical pack — the single source of truth for one industry's agent.
 
@@ -249,6 +265,8 @@ class Pack:
     # topic is confidential for this vertical. Matched word-bounded, never as a
     # substring. Empty for verticals with nothing to restrict.
     restricted_vocab: Tuple[str, ...] = ()
+    # Safety claims the model may not write itself. None = no such rule here.
+    safety_policy: Optional[SafetyPolicy] = None
     version: int = 1
 
     def tool_names(self) -> Tuple[str, ...]:
