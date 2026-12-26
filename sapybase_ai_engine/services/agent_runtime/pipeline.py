@@ -29,9 +29,10 @@ from . import compose as compose_mod
 from . import contact as contact_mod
 from . import contract as contract_mod
 from . import escalation as escalation_mod
+from . import safety_guard
 from . import sources as sources_mod
 from .loop import AGENT_FALLBACK_TEXT, stream_agent_loop
-from .states import TurnState
+from .states import RefusalCause, TurnState
 from .tools.records import insert_agent_request, session_has_capture
 from .turn import TurnEvent, TurnResult
 
@@ -159,6 +160,7 @@ async def run_agent_turn(
     captured_contact = _capture_volunteered_contact(inputs, captured, cursor, turn=turn)
 
     _review_contract(inputs, turn, captured, model_text=text)
+    _withhold_unsourced_safety(inputs, turn, captured)
 
     # Slice K (plan §6): the acknowledgment is prompt-driven, so it can promise a
     # follow-up that no `agent_requests` row will ever produce. Bind the words to
@@ -323,6 +325,22 @@ def _review_contract(inputs: TurnInputs, turn: TurnResult, captured: Dict[str, A
             )
     except Exception:
         logger.exception("contract: review failed")
+
+
+def _withhold_unsourced_safety(inputs: TurnInputs, turn: TurnResult,
+                               captured: Dict[str, Any]) -> None:
+    """Replace safety claims no document backs. Unlike the contract's checks this
+    is not best-effort: an error here fails the turn rather than ship the claim."""
+    result = safety_guard.review(
+        turn.text, getattr(inputs.pack, "safety_policy", None), captured)
+    if result is None:
+        return
+    logger.warning("SAFETY GUARD company=%s session=%s withheld=%d sourced=%s",
+                   inputs.company_id, inputs.session_id, len(result.claims), result.sourced)
+    turn.text = result.text
+    if not result.sourced:
+        turn.state = TurnState.NO_DATA
+        turn.cause = RefusalCause.NO_SOURCE
 
 
 def _pack_vocab(pack) -> tuple:
